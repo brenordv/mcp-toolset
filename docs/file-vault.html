@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>file-vault: a hive mind for your agents | mcp-toolset</title>
+  <meta name="description" content="A local MCP server that gives the agents on your machine one shared, versioned memory: notes that outlive the chat, with search, history, and a version check on every content write.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='8' y='9' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='14.25' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='19.5' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="page-vault">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="index.html">mcp-toolset</a>
+      <ul class="segmented" role="list">
+        <li><a href="git-ops.html">git-ops</a></li>
+        <li><a href="file-vault.html" aria-current="page">file-vault</a></li>
+        <li><a href="text-search.html">text-search</a></li>
+        <li><a href="text-edit.html">text-edit</a></li>
+        <li><a href="skill-stats.html">skill-stats</a></li>
+      </ul>
+      <a class="nav-compact" href="index.html#servers">Servers</a>
+      <a class="btn btn-nav" href="https://github.com/brenordv/mcp-toolset">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark glow" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">file-vault</p>
+          <h1 id="hero-title">
+            <span class="h1-line">A hive mind</span>
+            <span class="h1-line"><span class="gradient-text">for your agents.</span></span>
+          </h1>
+          <p class="lede">One local vault that every chat, agent, and project on your machine can read and write. Notes are versioned and searchable, and a stale write is rejected instead of overwriting newer work.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="btn btn-glass" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.FileVault/README.md">Server README</a>
+          </div>
+          <p class="trust">Notes are stored in ~/.vault-mcp by default.</p>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="shapes s-tr" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="vault-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ffc21a"/></linearGradient>
+              <linearGradient id="vault-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc56b"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient>
+            </defs>
+            <polygon points="75,54 93.2,64.5 93.2,85.5 75,96 56.8,85.5 56.8,64.5" fill="url(#vault-b)"/>
+            <polygon points="114,54 132.2,64.5 132.2,85.5 114,96 95.8,85.5 95.8,64.5" fill="url(#vault-a)"/>
+            <polygon points="94.5,87.8 112.7,98.3 112.7,119.3 94.5,129.8 76.3,119.3 76.3,98.3" fill="url(#vault-a)"/>
+            <polygon points="55.5,87.8 73.7,98.3 73.7,119.3 55.5,129.8 37.3,119.3 37.3,98.3" fill="url(#vault-b)"/>
+            <polygon points="36,54 54.2,64.5 54.2,85.5 36,96 17.8,85.5 17.8,64.5" fill="url(#vault-a)"/>
+            <polygon points="55.5,20.2 73.7,30.7 73.7,51.7 55.5,62.2 37.3,51.7 37.3,30.7" fill="url(#vault-a)"/>
+            <polygon points="94.5,20.2 112.7,30.7 112.7,51.7 94.5,62.2 76.3,51.7 76.3,30.7" fill="url(#vault-b)"/>
+          </svg>
+          <svg class="shapes s-br" viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="vault-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76b"/><stop offset="1" stop-color="#ff9a2b"/></linearGradient>
+            </defs>
+            <polygon points="48,22 79.2,40 79.2,76 48,94 16.8,76 16.8,40" fill="url(#vault-c)"/>
+            <polygon points="90,64 116,79 116,109 90,124 64,109 64,79" fill="url(#vault-a)"/>
+          </svg>
+          <figure class="window">
+            <figcaption class="window-bar">
+              <span>vault_save</span>
+              <span class="window-tag">example</span>
+            </figcaption>
+            <ol class="window-body" role="list">
+              <li><span class="k">name</span>          "retry-plan"</li>
+              <li><span class="k">base_version</span>  3</li>
+              <li class="gap" aria-hidden="true"></li>
+              <li><span class="k">error</span>  <span class="err">conflict</span></li>
+              <li>  <span class="k">current_version</span>  4</li>
+              <li>  <span class="k">base_version</span>     3</li>
+              <li>  <span class="k">diff</span>  <span class="del">- max_attempts: 3</span></li>
+              <li>        <span class="add">+ max_attempts: 5</span></li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="hive" aria-labelledby="hive-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">How the hive works</p>
+          <h2 id="hive-title">Many agents. One memory.</h2>
+          <p class="sub">Every client that starts file-vault with the default store opens the same one. A note saved in one chat is there in the next, and any project can read it by name.</p>
+        </header>
+
+        <figure class="diagram fanin fanin-full" data-reveal>
+          <div class="fanin-grid">
+            <ul class="fanin-agents" role="list">
+              <li class="node"><strong>A chat in project A</strong><span>Reads and writes</span></li>
+              <li class="node"><strong>A chat in project B</strong><span>Reads and writes</span></li>
+              <li class="node"><strong>Another agent session</strong><span>Reads and writes</span></li>
+              <li class="node"><strong>Another MCP client</strong><span>Reads and writes</span></li>
+            </ul>
+            <div class="node fanin-store">
+              <strong>~/.vault-mcp</strong>
+              <span>A SQLite index and one snapshot file per version</span>
+            </div>
+          </div>
+          <figcaption class="visually-hidden">Four agents, each reading and writing the same store: a SQLite index plus one snapshot file per version.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">What it keeps</p>
+          <h2 id="features-title">Notes that outlive the chat.</h2>
+        </header>
+        <ul class="bento" role="list">
+          <li class="card wide" data-reveal>
+            <h3>Stale writes bounce.</h3>
+            <p>Each save or edit names the version it read. If another agent saved first, the write fails with a conflict and, where it can, a diff. Nothing is overwritten.</p>
+            <ol class="chain" role="list">
+              <li>v3 read by agent A</li>
+              <li>v4 saved by agent B</li>
+              <li class="bad">A saves on v3: conflict</li>
+            </ol>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Every save is a version.</h3>
+            <p>Snapshots are never edited in place, and each carries a content hash. The full history is one call away.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Find it again.</h3>
+            <p>Search names, summaries, and tags, or the text inside notes.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Edit one part.</h3>
+            <p>Replace one markdown section by heading and the rest stays byte for byte. Or set one key in a JSON or YAML note.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Shared archives.</h3>
+            <p>Notes live in a project namespace. Any project can read another's by naming it, so a shared archive like lessons works everywhere.</p>
+          </li>
+          <li class="card full" data-reveal>
+            <h3>Loaded on demand.</h3>
+            <p>No call returns the whole vault. Notes enter the context only when asked for:</p>
+            <ol class="chain" role="list">
+              <li>vault_list: names and summaries, no content</li>
+              <li>vault_search: snippets of 240 characters at most</li>
+              <li>vault_get: the one note the agent picked</li>
+            </ol>
+            <p class="fine">By default, a write that takes a note past 14,000 characters returns a hint to split it into a summary and child notes. Agents that follow it keep each read small.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="know" aria-labelledby="know-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Good to know</p>
+          <h2 id="know-title">Your agent still decides what to save.</h2>
+          <p class="sub">file-vault stores and finds notes. When an agent reads and saves is up to its instructions. <a class="inline-link" href="https://github.com/brenordv/claude-skill-set/blob/master/skills/brain/knowledge/vault-operations.md">claude-skill-set has an example.</a></p>
+        </header>
+        <ul class="trio" role="list">
+          <li class="card card-dark" data-reveal>
+            <p>Notes are plain text on disk, so it is not a place for secrets.</p>
+          </li>
+          <li class="card card-dark" data-reveal>
+            <p>Each snapshot is written before its database row, so a crash never leaves a row pointing at nothing.</p>
+          </li>
+          <li class="card card-dark" data-reveal>
+            <p>A purge call must carry confirm: true, and the bytes stay on disk by default.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="get" aria-labelledby="get-title">
+      <div class="container">
+        <div class="get-it" data-reveal>
+          <p class="eyebrow">Get it</p>
+          <h2 id="get-title">Get file-vault.</h2>
+          <p class="sub">Each release ships it as its own zip and in the AllTools bundle, for Windows, Linux, and macOS.</p>
+          <pre class="code"><code>"vault": {
+  "command": "/path/to/file-vault"
+}</code></pre>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.FileVault/README.md">Server README</a>
+          </div>
+        </div>
+
+        <nav class="more-servers" aria-labelledby="more-title">
+          <h3 id="more-title">More servers</h3>
+          <ul class="more-grid" role="list">
+            <li>
+              <a class="mini-card" href="git-ops.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M7 14L21 7M7 14l14 7" stroke="#ff7a45" stroke-width="3" fill="none"/><circle cx="7" cy="14" r="4.5" fill="#ff7a45"/><circle cx="21" cy="7" r="4.5" fill="#ff7a45"/><circle cx="21" cy="21" r="4.5" fill="#ff7a45"/></svg>
+                <strong>git-ops</strong>
+                <span>Read-only git.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-search.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="#2bc7b4" stroke-width="4"/><path d="M18 18l7 7" stroke="#2bc7b4" stroke-width="4" stroke-linecap="round"/></svg>
+                <strong>text-search</strong>
+                <span>Search without a shell.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-edit.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4" fill="#5ee0d0"/><rect x="10" y="10" width="16" height="16" rx="4" fill="#22c55e"/></svg>
+                <strong>text-edit</strong>
+                <span>Edits you can take back.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="skill-stats.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="14" width="6" height="12" rx="3" fill="#7cc4ff"/><rect x="11" y="4" width="6" height="22" rx="3" fill="#2997ff"/><rect x="19" y="9" width="6" height="17" rx="3" fill="#7cc4ff"/></svg>
+                <strong>skill-stats</strong>
+                <span>Know which skills you use.</span>
+              </a>
+            </li>
+          </ul>
+          <a class="text-link" href="index.html#servers">All servers</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">mcp-toolset</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/mcp-toolset">Repository</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/releases">Releases</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Not affiliated with or endorsed by Anthropic.</p>
+    </div>
+  </footer>
+</body>
+</html>

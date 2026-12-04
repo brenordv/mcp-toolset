@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>mcp-toolset: local MCP servers for AI agents</title>
+  <meta name="description" content="Five local MCP servers for AI agents: read-only git, confined file search, journaled edits, a shared versioned memory, and skill-usage stats. The servers make no network calls.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='8' y='9' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='14.25' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='19.5' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="page-home">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="#top">mcp-toolset</a>
+      <ul class="segmented" role="list">
+        <li><a href="git-ops.html">git-ops</a></li>
+        <li><a href="file-vault.html">file-vault</a></li>
+        <li><a href="text-search.html">text-search</a></li>
+        <li><a href="text-edit.html">text-edit</a></li>
+        <li><a href="skill-stats.html">skill-stats</a></li>
+      </ul>
+      <a class="nav-compact" href="#servers">Servers</a>
+      <a class="btn btn-nav" href="https://github.com/brenordv/mcp-toolset">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark glow" id="top" aria-labelledby="hero-title">
+      <div class="container hero-dash">
+        <div class="hero-copy">
+          <p class="eyebrow">Local MCP servers for AI agents</p>
+          <h1 id="hero-title">
+            <span class="h1-line">Let your agent read on its own.</span>
+            <span class="h1-line"><span class="gradient-text">Keep its edits in your hands.</span></span>
+          </h1>
+          <p class="lede">Five local servers let your agent search files, read git history, and keep notes across chats without asking you each time. The one server that edits files stays on prompt, and recent batches can be undone.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="btn btn-glass" href="#how">How It Works</a>
+          </div>
+          <p class="trust">Self-contained builds for Windows, Linux, and macOS. The test suite runs on all three in CI.</p>
+        </div>
+
+        <div class="console-wrap">
+          <svg class="shapes" viewBox="0 0 340 160" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="hs-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa07a"/><stop offset="1" stop-color="#ff6a2e"/></linearGradient>
+              <linearGradient id="hs-honey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ffb21a"/></linearGradient>
+              <linearGradient id="hs-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+              <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8d8ff"/><stop offset="1" stop-color="#2997ff"/></linearGradient>
+            </defs>
+            <circle cx="40" cy="74" r="34" fill="url(#hs-coral)"/>
+            <polygon points="118,20 156.1,42 156.1,86 118,108 79.9,86 79.9,42" fill="url(#hs-honey)"/>
+            <circle cx="206" cy="80" r="30" fill="none" stroke="#5ee0d0" stroke-width="14"/>
+            <rect x="250" y="36" width="56" height="56" rx="14" fill="url(#hs-green)" transform="rotate(-12 278 64)"/>
+            <rect x="312" y="28" width="24" height="96" rx="12" fill="url(#hs-sky)"/>
+          </svg>
+          <figure class="window console">
+            <figcaption class="window-bar">
+              <span>tool calls</span>
+              <span class="window-tag">example</span>
+            </figcaption>
+            <ol class="console-rows" role="list">
+              <li class="console-row">
+                <span class="c-server">text-search</span>
+                <span class="c-main"><code class="c-call">search_text  pattern: "RetryPolicy"</code><span class="c-result">12 matches in 4 files</span></span>
+                <span class="c-status st-ok">ok</span>
+              </li>
+              <li class="console-row">
+                <span class="c-server">text-search</span>
+                <span class="c-main"><code class="c-call">read_lines  path: ".env"</code><span class="c-result">NotFound</span></span>
+                <span class="c-status st-stop">refused</span>
+              </li>
+              <li class="console-row">
+                <span class="c-server">git-ops</span>
+                <span class="c-main"><code class="c-call">git_log  maxCount: 5</code><span class="c-result">5 commits</span></span>
+                <span class="c-status st-ok">ok</span>
+              </li>
+              <li class="console-row">
+                <span class="c-server">text-edit</span>
+                <span class="c-main"><code class="c-call">replace_text  dry_run: true</code><span class="c-result">changed: 2, nothing written</span></span>
+                <span class="c-status st-ok">ok</span>
+              </li>
+              <li class="console-row">
+                <span class="c-server">file-vault</span>
+                <span class="c-main"><code class="c-call">vault_save  base_version: 3</code><span class="c-result">conflict, current is 4</span></span>
+                <span class="c-status st-stop">rejected</span>
+              </li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="servers" aria-labelledby="servers-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">The problems</p>
+          <h2 id="servers-title">Five problems. Five small servers.</h2>
+          <p class="sub">With a shell, an agent can reach anything you can, so you end up reading every command. Each server gives it a small set of narrow tools instead.</p>
+        </header>
+
+        <ul class="bento" role="list">
+          <li class="wide" data-reveal>
+            <a class="card card-link" href="file-vault.html">
+              <span class="card-top">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="#ffbf1f"/></svg>
+                <span class="card-server">file-vault</span>
+              </span>
+              <h3>It forgot everything when the chat ended.</h3>
+              <p>file-vault is a hive mind for your agents: versioned notes that every chat and project on your machine can read and write.</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card card-link" href="git-ops.html">
+              <span class="card-top">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M7 14L21 7M7 14l14 7" stroke="#ff7a45" stroke-width="3" fill="none"/><circle cx="7" cy="14" r="4.5" fill="#ff7a45"/><circle cx="21" cy="7" r="4.5" fill="#ff7a45"/><circle cx="21" cy="21" r="4.5" fill="#ff7a45"/></svg>
+                <span class="card-server">git-ops</span>
+              </span>
+              <h3>Which git commands did it just run?</h3>
+              <p>Through git-ops, only reads. It has no commit, push, checkout, or reset. They were never built.</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card card-link" href="text-search.html">
+              <span class="card-top">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="#2bc7b4" stroke-width="4"/><path d="M18 18l7 7" stroke="#2bc7b4" stroke-width="4" stroke-linecap="round"/></svg>
+                <span class="card-server">text-search</span>
+              </span>
+              <h3>I approve every grep, in case one reads ~/.ssh.</h3>
+              <p>text-search reads only inside the folders you set. It never opens a known secret file, so you can approve its calls once.</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card card-link" href="text-edit.html">
+              <span class="card-top">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4" fill="#5ee0d0"/><rect x="10" y="10" width="16" height="16" rx="4" fill="#22c55e"/></svg>
+                <span class="card-server">text-edit</span>
+              </span>
+              <h3>Its regex rewrote the wrong files.</h3>
+              <p>text-edit can show a diff first and stop on a match count you didn't expect. Every batch is journaled, so recent ones can be undone.</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+          <li data-reveal>
+            <a class="card card-link" href="skill-stats.html">
+              <span class="card-top">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="14" width="6" height="12" rx="3" fill="#7cc4ff"/><rect x="11" y="4" width="6" height="22" rx="3" fill="#2997ff"/><rect x="19" y="9" width="6" height="17" rx="3" fill="#7cc4ff"/></svg>
+                <span class="card-server">skill-stats</span>
+              </span>
+              <h3>Which of my skills get used?</h3>
+              <p>A Claude Code hook logs each skill use, and skill-stats answers from chat.</p>
+              <span class="more">Learn more</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">The servers run on your machine.</h2>
+          <p class="sub">Your MCP client starts each one as a local process and talks to it over stdio. None of them makes a network call. Approve four once, and keep text-edit on prompt.</p>
+        </header>
+
+        <figure class="diagram arch" data-reveal>
+          <div class="arch-machine">
+            <p class="arch-label">Your machine</p>
+            <div class="arch-inner">
+              <div class="arch-left">
+                <div class="node arch-client">
+                  <strong>Your MCP client</strong>
+                  <span>Starts each server over stdio</span>
+                </div>
+              </div>
+              <ul class="arch-rows" role="list">
+                <li class="arch-row"><span class="arch-server">git-ops</span><span class="arch-reach">Your git repositories, read-only</span><span class="tag">Approve once</span></li>
+                <li class="arch-row"><span class="arch-server">text-search</span><span class="arch-reach">One base folder plus caches you name, read-only</span><span class="tag">Approve once</span></li>
+                <li class="arch-row"><span class="arch-server">file-vault</span><span class="arch-reach">Its own store, ~/.vault-mcp by default</span><span class="tag">Approve once</span></li>
+                <li class="arch-row"><span class="arch-server">skill-stats</span><span class="arch-reach">Its own store, ~/.skill-stats by default, read-only</span><span class="tag">Approve once</span></li>
+                <li class="arch-row"><span class="arch-server">text-edit</span><span class="arch-reach">Its own base folder, journaled writes</span><span class="tag tag-prompt">Keep on prompt</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="arch-out">
+            <p class="arch-link"><span>your client's connection</span></p>
+            <div class="node arch-model"><strong>The model your client uses</strong></div>
+          </div>
+          <figcaption class="fine arch-caption">Results go to your MCP client, and from there to its model. The servers make no network calls.</figcaption>
+        </figure>
+
+        <div class="allow" data-reveal>
+          <p class="fine">From the README's recommended settings:</p>
+          <pre class="code"><code>"allow": ["mcp__git-ops", "mcp__vault", "mcp__text-search", "mcp__skill-stats"]</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="hive" aria-labelledby="hive-title">
+      <div class="container duo">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">file-vault</p>
+          <h2 id="hive-title">One memory your agents share.</h2>
+          <p class="sub">Each chat, agent, and project on your machine can read and write the same vault. What one saves, the next can find. Agents use it when their instructions tell them to.</p>
+          <a class="text-link" href="file-vault.html">See how file-vault works</a>
+        </header>
+
+        <figure class="diagram fanin" data-reveal>
+          <div class="fanin-grid">
+            <ul class="fanin-agents" role="list">
+              <li class="node"><strong>A chat in project A</strong></li>
+              <li class="node"><strong>A chat in project B</strong></li>
+              <li class="node"><strong>Another agent session</strong></li>
+              <li class="node"><strong>Another MCP client</strong></li>
+            </ul>
+            <div class="node fanin-store">
+              <strong>~/.vault-mcp</strong>
+              <span>Versioned notes</span>
+            </div>
+          </div>
+          <figcaption class="visually-hidden">Every client that starts file-vault with the default store reads and writes the same notes.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="start" aria-labelledby="start-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Get started</p>
+          <h2 id="start-title">Download. Register. Approve.</h2>
+        </header>
+
+        <ol class="steps" role="list">
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">1</span>
+            <p>Download the zip for your platform from the latest release, or the AllTools bundle. SHA256SUMS.txt lets you check it for damage.</p>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">2</span>
+            <p>Register each server with your MCP client. In Claude Code:</p>
+            <pre class="code"><code>claude mcp add --scope user git-ops /path/to/git-ops</code></pre>
+          </li>
+          <li class="step" data-reveal>
+            <span class="step-n" aria-hidden="true">3</span>
+            <p>Allow git-ops, text-search, file-vault, and skill-stats. Keep text-edit on prompt.</p>
+          </li>
+        </ol>
+
+        <div class="center-foot" data-reveal>
+          <p class="fine">Release builds bundle the .NET runtime. Each server page lists what else it needs.</p>
+          <p class="fine">Want rules that tell an agent when to use git-ops, text-search, text-edit, and file-vault? <a class="inline-link" href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a> has them.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/README.md">Read the README</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">mcp-toolset</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/mcp-toolset">Repository</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/releases">Releases</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Not affiliated with or endorsed by Anthropic.</p>
+    </div>
+  </footer>
+</body>
+</html>

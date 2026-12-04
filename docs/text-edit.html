@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>text-edit: journaled bulk edits for AI agents | mcp-toolset</title>
+  <meta name="description" content="A local MCP server for find-and-replace and whitespace cleanup across files: a diff preview on request, an optional match-count check, and a journal that can undo recent batches.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='8' y='9' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='14.25' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='19.5' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="page-edit">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="index.html">mcp-toolset</a>
+      <ul class="segmented" role="list">
+        <li><a href="git-ops.html">git-ops</a></li>
+        <li><a href="file-vault.html">file-vault</a></li>
+        <li><a href="text-search.html">text-search</a></li>
+        <li><a href="text-edit.html" aria-current="page">text-edit</a></li>
+        <li><a href="skill-stats.html">skill-stats</a></li>
+      </ul>
+      <a class="nav-compact" href="index.html#servers">Servers</a>
+      <a class="btn btn-nav" href="https://github.com/brenordv/mcp-toolset">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark glow" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">text-edit</p>
+          <h1 id="hero-title">
+            <span class="h1-line">See the edit first.</span>
+            <span class="h1-line"><span class="gradient-text">Take it back after.</span></span>
+          </h1>
+          <p class="lede">Find-and-replace and whitespace cleanup across many files. Ask for a diff before anything is written, and undo recent batches from the journal.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="btn btn-glass" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.TextEdit/README.md">Server README</a>
+          </div>
+          <p class="trust">Confined to its base folder. Never writes a known secret file.</p>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="shapes s-tr" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="edit-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7f3e9"/><stop offset="1" stop-color="#2bc7b4"/></linearGradient>
+              <linearGradient id="edit-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86efac"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+            </defs>
+            <rect x="20" y="14" width="70" height="70" rx="18" fill="url(#edit-a)"/>
+            <rect x="56" y="50" width="74" height="74" rx="20" fill="url(#edit-b)"/>
+          </svg>
+          <svg class="shapes s-br" viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="edit-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#22c55e"/></linearGradient>
+            </defs>
+            <rect x="28" y="28" width="74" height="74" rx="20" fill="url(#edit-c)" transform="rotate(14 65 65)"/>
+          </svg>
+          <figure class="window">
+            <figcaption class="window-bar">
+              <span>replace_text</span>
+              <span class="window-tag">example, trimmed</span>
+            </figcaption>
+            <ol class="window-body" role="list">
+              <li><span class="k">dry_run</span>      true</li>
+              <li><span class="k">pattern</span>      "RetryCount"</li>
+              <li><span class="k">replacement</span>  "MaxAttempts"</li>
+              <li class="gap" aria-hidden="true"></li>
+              <li><span class="k">src/Policy.cs</span></li>
+              <li><span class="del">-  public int RetryCount { get; init; }</span></li>
+              <li><span class="add">+  public int MaxAttempts { get; init; }</span></li>
+              <li class="gap" aria-hidden="true"></li>
+              <li><span class="k">changed</span> 2  (nothing written)</li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="flow" aria-labelledby="flow-title">
+      <div class="container split">
+        <header class="section-head align-start split-head">
+          <p class="eyebrow">How a change lands</p>
+          <h2 id="flow-title">Search sees more. Edit reaches less.</h2>
+          <p class="sub">text-edit has its own base folder, usually the one text-search uses, and no package roots. Two write checks can't be turned off: the base folder and the secret denylist.</p>
+        </header>
+
+        <figure class="diagram">
+          <ol class="rail" role="list">
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">1</span>
+              <div class="node"><strong>Dry run (optional)</strong><span>A unified diff per file, nothing written</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">2</span>
+              <div class="node"><strong>Real run</strong><span>With expected_match_count, if you pass one; any other count writes nothing</span></div>
+              <span class="exit">nothing written</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">3</span>
+              <div class="node"><strong>Write gate</strong><span>Inside the base and the call's folder; not a secret; not an ignore file; encoding detected with confidence, or named in the call</span></div>
+              <span class="exit">refused</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">4</span>
+              <div class="node"><strong>Journal</strong><span>The old content is saved first, outside the base</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">5</span>
+              <div class="node"><strong>Write</strong><span>Encoding and line endings kept byte for byte</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">6</span>
+              <div class="node"><strong>Undo a batch</strong><span>Restores each file unless it changed since</span></div>
+            </li>
+          </ol>
+          <figcaption class="visually-hidden">A change can start with an optional dry run. A real run with a match count writes nothing when the count differs, and the write gate refuses a file outside the base, a secret, an ignore file, or one whose encoding it can't read with confidence. The old content is journaled before the write, so a batch can be undone unless a file changed since.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">What it guards</p>
+          <h2 id="features-title">Careful with your files.</h2>
+        </header>
+        <ul class="bento" role="list">
+          <li class="card wide" data-reveal>
+            <h3>One project per call</h3>
+            <p>Pass cwd and the edit can't touch another project, even through ../other.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Byte-faithful</h3>
+            <p>Encodings and line endings round-trip. A file it can't read with confidence is refused unless the call names its encoding.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Undo that checks first</h3>
+            <p>A file changed after the batch is skipped and named, never overwritten.</p>
+          </li>
+          <li class="card wide" data-reveal>
+            <h3>Ignore files stay put</h3>
+            <p>It refuses to write .gitignore, .mcpignore, and agent ignore files. One gap remains: an ignore file that is a symlink to a file with another name.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="know" aria-labelledby="know-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Good to know</p>
+          <h2 id="know-title">Keep it on prompt.</h2>
+          <p class="sub">It can edit any text file in the base that isn't a known secret, an ignore file, or ignored, agent settings included, unless you deny them with MCP_TEXTEDIT_EXTRA_DENY. Approving each call is the control.</p>
+          <p class="fine know-fine">By default, each new batch prunes the journal to the newest 50 batches and drops any older than 48 hours.</p>
+        </header>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="get" aria-labelledby="get-title">
+      <div class="container">
+        <div class="get-it" data-reveal>
+          <p class="eyebrow">Get it</p>
+          <h2 id="get-title">Get text-edit.</h2>
+          <p class="sub">Each release ships it as its own zip and in the AllTools bundle, for Windows, Linux, and macOS.</p>
+          <pre class="code"><code>"text-edit": {
+  "command": "/path/to/text-edit",
+  "env": {
+    "MCP_TEXTEDIT_BASE_ROOT": "/path/to/projects"
+  }
+}</code></pre>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.TextEdit/README.md">Server README</a>
+          </div>
+        </div>
+
+        <nav class="more-servers" aria-labelledby="more-title">
+          <h3 id="more-title">More servers</h3>
+          <ul class="more-grid" role="list">
+            <li>
+              <a class="mini-card" href="git-ops.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M7 14L21 7M7 14l14 7" stroke="#ff7a45" stroke-width="3" fill="none"/><circle cx="7" cy="14" r="4.5" fill="#ff7a45"/><circle cx="21" cy="7" r="4.5" fill="#ff7a45"/><circle cx="21" cy="21" r="4.5" fill="#ff7a45"/></svg>
+                <strong>git-ops</strong>
+                <span>Read-only git.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="file-vault.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="#ffbf1f"/></svg>
+                <strong>file-vault</strong>
+                <span>A hive mind for your agents.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-search.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="#2bc7b4" stroke-width="4"/><path d="M18 18l7 7" stroke="#2bc7b4" stroke-width="4" stroke-linecap="round"/></svg>
+                <strong>text-search</strong>
+                <span>Search without a shell.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="skill-stats.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="14" width="6" height="12" rx="3" fill="#7cc4ff"/><rect x="11" y="4" width="6" height="22" rx="3" fill="#2997ff"/><rect x="19" y="9" width="6" height="17" rx="3" fill="#7cc4ff"/></svg>
+                <strong>skill-stats</strong>
+                <span>Know which skills you use.</span>
+              </a>
+            </li>
+          </ul>
+          <a class="text-link" href="index.html#servers">All servers</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">mcp-toolset</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/mcp-toolset">Repository</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/releases">Releases</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Not affiliated with or endorsed by Anthropic.</p>
+    </div>
+  </footer>
+</body>
+</html>
