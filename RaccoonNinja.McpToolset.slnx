@@ -43,6 +43,16 @@
     <File Path="global.json" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/_General Solution Items/GitHub Page/">
+    <File Path="docs/file-vault.html" />
+    <File Path="docs/git-ops.html" />
+    <File Path="docs/index.html" />
+    <File Path="docs/main.js" />
+    <File Path="docs/skill-stats.html" />
+    <File Path="docs/styles.css" />
+    <File Path="docs/text-edit.html" />
+    <File Path="docs/text-search.html" />
+  </Folder>
   <Folder Name="/_General Solution Items/Tests/">
     <File Path="tests/Directory.Packages.props" />
   </Folder>
