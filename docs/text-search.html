@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>text-search: confined, read-only search for AI agents | mcp-toolset</title>
+  <meta name="description" content="A local MCP server that lets an AI agent find, grep, and read files inside one base folder. It never opens a known secret file, so you can approve its calls once.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='8' y='9' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='14.25' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='19.5' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="page-search">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="index.html">mcp-toolset</a>
+      <ul class="segmented" role="list">
+        <li><a href="git-ops.html">git-ops</a></li>
+        <li><a href="file-vault.html">file-vault</a></li>
+        <li><a href="text-search.html" aria-current="page">text-search</a></li>
+        <li><a href="text-edit.html">text-edit</a></li>
+        <li><a href="skill-stats.html">skill-stats</a></li>
+      </ul>
+      <a class="nav-compact" href="index.html#servers">Servers</a>
+      <a class="btn btn-nav" href="https://github.com/brenordv/mcp-toolset">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark glow" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">text-search</p>
+          <h1 id="hero-title">
+            <span class="h1-line">Search what you allow.</span>
+            <span class="h1-line"><span class="gradient-text">Read nothing else.</span></span>
+          </h1>
+          <p class="lede">Find files, grep, read lines, and pull one value out of a JSON file, inside a base folder you set and any caches you name. Known secret files are never read, and paths come back relative.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="btn btn-glass" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.TextSearch/README.md">Server README</a>
+          </div>
+          <p class="trust">Read-only. Built to be approved once.</p>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="shapes s-tr" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="search-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#2997ff"/></linearGradient>
+            </defs>
+            <circle cx="104" cy="98" r="30" fill="url(#search-a)"/>
+            <circle cx="70" cy="62" r="36" fill="none" stroke="#5ee0d0" stroke-width="18"/>
+          </svg>
+          <svg class="shapes s-br" viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="search-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ff3e8"/><stop offset="1" stop-color="#22b3a3"/></linearGradient>
+            </defs>
+            <circle cx="65" cy="65" r="36" fill="url(#search-b)"/>
+          </svg>
+          <figure class="window">
+            <figcaption class="window-bar">
+              <span>calls</span>
+              <span class="window-tag">example</span>
+            </figcaption>
+            <ol class="window-body" role="list">
+              <li>find_files  <span class="k">glob:</span> "*.cs"</li>
+              <li>  <span class="p">&#8594;</span> 128 files</li>
+              <li>search_text  <span class="k">pattern:</span> "RetryPolicy"</li>
+              <li>  <span class="p">&#8594;</span> 12 matches</li>
+              <li>read_json  <span class="k">path:</span> "package.json"</li>
+              <li>  <span class="k">json_path:</span> "dependencies.react"</li>
+              <li>  <span class="p">&#8594;</span> "19.1.0"</li>
+              <li>read_lines  <span class="k">path:</span> ".env"</li>
+              <li>  <span class="p">&#8594;</span> <span class="err">NotFound</span></li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="gate" aria-labelledby="gate-title">
+      <div class="container split">
+        <header class="section-head align-start split-head">
+          <p class="eyebrow">The read gate</p>
+          <h2 id="gate-title">Safe when nobody is reading the calls.</h2>
+          <p class="sub">Every path passes the same checks before anything comes back.</p>
+        </header>
+
+        <figure class="diagram">
+          <ol class="rail" role="list">
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">1</span>
+              <div class="node"><strong>Requested path</strong><span>Relative to the project, or to the whole base</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">2</span>
+              <div class="node"><strong>Resolve links</strong><span>Every symbolic link and junction followed to its real target</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">3</span>
+              <div class="node"><strong>Inside the base?</strong><span>A real target outside it stops the call</span></div>
+              <span class="exit">refused</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">4</span>
+              <div class="node"><strong>Secret denylist</strong><span>.env, keys, .ssh, cloud credentials; a direct read says not found, so the file's existence isn't confirmed</span></div>
+              <span class="exit">NotFound</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">5</span>
+              <div class="node"><strong>Ignore files</strong><span>.gitignore, agent ignore files, .mcpignore</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">6</span>
+              <div class="node"><strong>Content scan</strong><span>On by default; a file holding a known key or token shape is held back</span></div>
+              <span class="exit">withheld</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">7</span>
+              <div class="node"><strong>Read</strong><span>Results with relative paths</span></div>
+            </li>
+          </ol>
+          <figcaption class="visually-hidden">Every path runs seven checks before it is read. A real target outside the base is refused, a denylisted secret file reads as not found, and a file whose content matches a known secret shape is withheld.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-head align-start" data-reveal>
+          <p class="eyebrow">What it does</p>
+          <h2 id="features-title">Narrow tools, typed answers.</h2>
+        </header>
+        <ul class="bento" role="list">
+          <li class="card wide" data-reveal>
+            <h3>Dependency sources</h3>
+            <p>Name your NuGet, Cargo, or npm caches as package roots and search them as @nuget/&lt;package&gt;/&lt;version&gt;.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Tools</h3>
+            <p>describe_scope, find_files, inspect_files, search_text, read_lines, read_json.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Encoding, measured</h3>
+            <p>inspect_files reports encoding, BOM, line endings, and a confidence.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>Patterns that can't hang</h3>
+            <p>Every regex is length-capped and timeout-guarded.</p>
+          </li>
+          <li class="card" data-reveal>
+            <h3>JSON in one call</h3>
+            <p>read_json returns the value at a path like items[-1].name.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="limit" aria-labelledby="limit-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">The limit</p>
+          <h2 id="limit-title">What a filename can't tell you.</h2>
+          <p class="sub">A secret pasted into ordinary source has no telltale name. The content scan catches known key shapes. A plain string still reads like any other line.</p>
+        </header>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="get" aria-labelledby="get-title">
+      <div class="container">
+        <div class="get-it" data-reveal>
+          <p class="eyebrow">Get it</p>
+          <h2 id="get-title">Get text-search.</h2>
+          <p class="sub">Each release ships it as its own zip and in the AllTools bundle, for Windows, Linux, and macOS.</p>
+          <pre class="code"><code>"text-search": {
+  "command": "/path/to/text-search",
+  "env": {
+    "MCP_TEXTSEARCH_BASE_ROOT": "/path/to/projects"
+  }
+}</code></pre>
+          <p class="fine get-note">Point the base at the folder that holds your projects and keep it tight: everything under it is reachable.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.TextSearch/README.md">Server README</a>
+          </div>
+        </div>
+
+        <nav class="more-servers" aria-labelledby="more-title">
+          <h3 id="more-title">More servers</h3>
+          <ul class="more-grid" role="list">
+            <li>
+              <a class="mini-card" href="git-ops.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M7 14L21 7M7 14l14 7" stroke="#ff7a45" stroke-width="3" fill="none"/><circle cx="7" cy="14" r="4.5" fill="#ff7a45"/><circle cx="21" cy="7" r="4.5" fill="#ff7a45"/><circle cx="21" cy="21" r="4.5" fill="#ff7a45"/></svg>
+                <strong>git-ops</strong>
+                <span>Read-only git.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="file-vault.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="#ffbf1f"/></svg>
+                <strong>file-vault</strong>
+                <span>A hive mind for your agents.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-edit.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4" fill="#5ee0d0"/><rect x="10" y="10" width="16" height="16" rx="4" fill="#22c55e"/></svg>
+                <strong>text-edit</strong>
+                <span>Edits you can take back.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="skill-stats.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="14" width="6" height="12" rx="3" fill="#7cc4ff"/><rect x="11" y="4" width="6" height="22" rx="3" fill="#2997ff"/><rect x="19" y="9" width="6" height="17" rx="3" fill="#7cc4ff"/></svg>
+                <strong>skill-stats</strong>
+                <span>Know which skills you use.</span>
+              </a>
+            </li>
+          </ul>
+          <a class="text-link" href="index.html#servers">All servers</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">mcp-toolset</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/mcp-toolset">Repository</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/releases">Releases</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Part of the <a href="https://raccoon.ninja" target="_blank">Raccoon Ninja</a> group.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>git-ops: read-only git for AI agents | mcp-toolset</title>
+  <meta name="description" content="A local MCP server that gives an AI agent git status, diffs, history, blame, and search as typed JSON tools. It has no command that writes.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23000'/%3E%3Crect x='8' y='9' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='14.25' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3Crect x='8' y='19.5' width='16' height='3.5' rx='1.75' fill='%232997ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body class="page-git">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-brand" href="index.html">mcp-toolset</a>
+      <ul class="segmented" role="list">
+        <li><a href="git-ops.html" aria-current="page">git-ops</a></li>
+        <li><a href="file-vault.html">file-vault</a></li>
+        <li><a href="text-search.html">text-search</a></li>
+        <li><a href="text-edit.html">text-edit</a></li>
+        <li><a href="skill-stats.html">skill-stats</a></li>
+      </ul>
+      <a class="nav-compact" href="index.html#servers">Servers</a>
+      <a class="btn btn-nav" href="https://github.com/brenordv/mcp-toolset">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero tone-dark glow" id="top" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">git-ops</p>
+          <h1 id="hero-title">
+            <span class="h1-line">Read the whole history.</span>
+            <span class="h1-line"><span class="gradient-text">Change none of it.</span></span>
+          </h1>
+          <p class="lede">Status, diffs, history, blame, and search as typed tools that return JSON. git-ops never hands the agent a shell, and it has no command that writes.</p>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="btn btn-glass" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.GitOps/README.md">Server README</a>
+          </div>
+          <p class="trust">Needs git 2.31.0 or later on PATH.</p>
+        </div>
+
+        <div class="hero-visual">
+          <svg class="shapes s-tr" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="git-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa07a"/><stop offset="1" stop-color="#ff5f3a"/></linearGradient>
+              <linearGradient id="git-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8aa0"/><stop offset="1" stop-color="#ff3b62"/></linearGradient>
+            </defs>
+            <path d="M34 110L112 52" stroke="url(#git-a)" stroke-width="16" stroke-linecap="round" fill="none"/>
+            <circle cx="34" cy="110" r="24" fill="url(#git-a)"/>
+            <circle cx="112" cy="52" r="30" fill="url(#git-b)"/>
+          </svg>
+          <svg class="shapes s-br" viewBox="0 0 130 130" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="git-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#ff6a2e"/></linearGradient>
+            </defs>
+            <circle cx="65" cy="65" r="40" fill="url(#git-c)"/>
+          </svg>
+          <figure class="window">
+            <figcaption class="window-bar">
+              <span>git_status</span>
+              <span class="window-tag">example, trimmed</span>
+            </figcaption>
+            <ol class="window-body" role="list">
+              <li><span class="p">{</span></li>
+              <li>  <span class="k">"results"</span><span class="p">: [{</span></li>
+              <li>    <span class="k">"branch"</span><span class="p">:</span> "main",</li>
+              <li>    <span class="k">"ahead"</span><span class="p">:</span> 0, <span class="k">"behind"</span><span class="p">:</span> 0,</li>
+              <li>    <span class="k">"staged"</span><span class="p">:</span> [], <span class="k">"unstaged"</span><span class="p">:</span> [],</li>
+              <li>    <span class="k">"untracked"</span><span class="p">:</span> [], <span class="k">"is_clean"</span><span class="p">:</span> true</li>
+              <li>  <span class="p">}],</span></li>
+              <li>  <span class="k">"count"</span><span class="p">:</span> 1,</li>
+              <li>  <span class="k">"truncated"</span><span class="p">:</span> false,</li>
+              <li>  <span class="k">"error"</span><span class="p">:</span> null</li>
+              <li><span class="p">}</span></li>
+            </ol>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="how" aria-labelledby="how-title">
+      <div class="container split">
+        <header class="section-head align-start split-head">
+          <p class="eyebrow">How a call works</p>
+          <h2 id="how-title">The agent fills in a form.</h2>
+          <p class="sub">The agent fills in typed fields. The server checks them and builds the git command itself.</p>
+        </header>
+
+        <figure class="diagram">
+          <ol class="rail" role="list">
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">1</span>
+              <div class="node"><strong>Typed call</strong><span>cwd and named fields, never a command string</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">2</span>
+              <div class="node"><strong>Find the repository</strong><span>From cwd, checked to be the checkout's own</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">3</span>
+              <div class="node"><strong>Verify refs</strong><span>Each branch or commit resolved to an id first; an unknown one stops the call</span></div>
+              <span class="exit">RefNotFound</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">4</span>
+              <div class="node"><strong>Confine paths</strong><span>Inside the repository; network shares, drive tricks, and escapes stop the call</span></div>
+              <span class="exit">rejected</span>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">5</span>
+              <div class="node"><strong>Build the command</strong><span>Fixed safety flags, an end-of-options barrier, no shell</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">6</span>
+              <div class="node"><strong>Run git</strong><span>Clean environment, 30 s limit, 8 MB output cap</span></div>
+            </li>
+            <li class="rail-step reveal-fade" data-reveal>
+              <span class="rail-n" aria-hidden="true">7</span>
+              <div class="node"><strong>JSON out</strong><span>Results, or a stable error code</span></div>
+            </li>
+          </ol>
+          <figcaption class="visually-hidden">A call runs these steps in order. An unknown ref stops it with RefNotFound, and a path outside the repository is rejected.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section tone-light" id="tools" aria-labelledby="tools-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Tools</p>
+          <h2 id="tools-title">13 tools. None of them write.</h2>
+        </header>
+        <ul class="chips" role="list" data-reveal>
+          <li>git_status</li>
+          <li>git_diff</li>
+          <li>git_log</li>
+          <li>git_show</li>
+          <li>git_file_at_ref</li>
+          <li>git_blame</li>
+          <li>git_grep</li>
+          <li>git_ls_files</li>
+          <li>git_branch_list</li>
+          <li>git_reflog</li>
+          <li>git_stash_list</li>
+          <li>git_stash_show</li>
+          <li>git_version</li>
+        </ul>
+        <p class="big-stat" data-reveal>
+          <span class="big-number gradient-text">0</span>
+          <span class="big-caption">commands that change your repository. There is no setting to turn one on.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section tone-dark glow" id="hostile" aria-labelledby="hostile-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow">Hostile repositories</p>
+          <h2 id="hostile-title">Built for repos you didn't write.</h2>
+          <p class="sub">A cloned repository can carry config that runs programs. git-ops switches off every such path it knows of, on every call.</p>
+        </header>
+        <ul class="bento" role="list">
+          <li class="card card-dark wide" data-reveal>
+            <h3>Hooks and filter drivers</h3>
+            <p>Off on every call.</p>
+          </li>
+          <li class="card card-dark" data-reveal>
+            <h3>Password prompts and credential helpers</h3>
+            <p>Off on every call.</p>
+          </li>
+          <li class="card card-dark" data-reveal>
+            <h3>Lazy fetches</h3>
+            <p>Blocked, so a read doesn't reach a remote.</p>
+          </li>
+          <li class="card card-dark wide" data-reveal>
+            <h3>Every fix is written down</h3>
+            <p>The changelog describes each fix and the version that shipped it.</p>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Read the changelog</a>
+          </li>
+        </ul>
+        <p class="fine center-foot" data-reveal>No secret filter: committed content comes back as it is stored.</p>
+      </div>
+    </section>
+
+    <section class="section tone-white" id="get" aria-labelledby="get-title">
+      <div class="container">
+        <div class="get-it" data-reveal>
+          <p class="eyebrow">Get it</p>
+          <h2 id="get-title">Get git-ops.</h2>
+          <p class="sub">Each release ships it as its own zip and in the AllTools bundle, for Windows, Linux, and macOS.</p>
+          <pre class="code"><code>"git-ops": {
+  "command": "/path/to/git-ops"
+}</code></pre>
+          <div class="cta-row">
+            <a class="btn btn-fill" href="https://github.com/brenordv/mcp-toolset/releases/latest">Download</a>
+            <a class="text-link" href="https://github.com/brenordv/mcp-toolset/blob/master/src/RaccoonNinja.McpToolset.Server.GitOps/README.md">Server README</a>
+          </div>
+        </div>
+
+        <nav class="more-servers" aria-labelledby="more-title">
+          <h3 id="more-title">More servers</h3>
+          <ul class="more-grid" role="list">
+            <li>
+              <a class="mini-card" href="file-vault.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><polygon points="14,2 24.4,8 24.4,20 14,26 3.6,20 3.6,8" fill="#ffbf1f"/></svg>
+                <strong>file-vault</strong>
+                <span>A hive mind for your agents.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-search.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8" fill="none" stroke="#2bc7b4" stroke-width="4"/><path d="M18 18l7 7" stroke="#2bc7b4" stroke-width="4" stroke-linecap="round"/></svg>
+                <strong>text-search</strong>
+                <span>Search without a shell.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="text-edit.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="2" y="2" width="16" height="16" rx="4" fill="#5ee0d0"/><rect x="10" y="10" width="16" height="16" rx="4" fill="#22c55e"/></svg>
+                <strong>text-edit</strong>
+                <span>Edits you can take back.</span>
+              </a>
+            </li>
+            <li>
+              <a class="mini-card" href="skill-stats.html">
+                <svg class="glyph" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="3" y="14" width="6" height="12" rx="3" fill="#7cc4ff"/><rect x="11" y="4" width="6" height="22" rx="3" fill="#2997ff"/><rect x="19" y="9" width="6" height="17" rx="3" fill="#7cc4ff"/></svg>
+                <strong>skill-stats</strong>
+                <span>Know which skills you use.</span>
+              </a>
+            </li>
+          </ul>
+          <a class="text-link" href="index.html#servers">All servers</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer tone-light">
+    <div class="container footer-grid">
+      <p class="footer-brand">mcp-toolset</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/brenordv/mcp-toolset">Repository</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/releases">Releases</a></li>
+        <li><a href="https://github.com/brenordv/mcp-toolset/blob/master/CHANGELOG.md">Changelog</a></li>
+        <li><a href="https://github.com/brenordv/claude-skill-set">claude-skill-set</a></li>
+        <li><a href="https://github.com/brenordv">brenordv on GitHub</a></li>
+      </ul>
+      <p class="footer-note">Independent project. Part of the <a href="https://raccoon.ninja" target="_blank">Raccoon Ninja</a> group.</p>
+    </div>
+  </footer>
+</body>
+</html>
